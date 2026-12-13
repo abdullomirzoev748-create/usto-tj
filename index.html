@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b6e4f">
+  <title>Усто.tj — найдите мастера рядом</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #0b6e4f;
+      --green-dark: #07583f;
+      --ink: #17231e;
+      --muted: #68766f;
+      --line: #e4ebe7;
+      --surface: #fff;
+      --background: #f4f7f5;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--background);
+      font: 16px/1.5 Arial, sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      background: var(--green);
+      color: white;
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      min-height: 66px;
+      margin: auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { color: white; font-size: 21px; font-weight: 700; text-decoration: none; }
+    .brand span { margin-right: 7px; }
+    .topbar-note { color: #d8eee5; font-size: 14px; }
+    main { max-width: 1080px; margin: 28px auto; padding: 0 20px 50px; }
+    .intro { margin-bottom: 22px; }
+    h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 36px); line-height: 1.2; }
+    .intro p { margin: 0; color: var(--muted); }
+    .panel, .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 3px 14px #143b2710;
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(170px, .75fr) minmax(170px, .75fr) auto;
+      gap: 12px;
+      padding: 16px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+    label { display: block; font-size: 13px; font-weight: 700; }
+    input, select, textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 12px;
+      border: 1px solid #d5dfd9;
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+    }
+    textarea { min-height: 105px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: 3px solid #0b6e4f24;
+      border-color: var(--green);
+    }
+    .button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 16px;
+      background: var(--green);
+      color: white;
+      font-weight: 700;
+      transition: background .15s ease;
+    }
+    .button:hover { background: var(--green-dark); }
+    .button.secondary { background: #e8f2ed; color: var(--green-dark); }
+    .button.secondary:hover { background: #d8eae1; }
+    .button.danger { background: #fff0ef; color: #a42e27; padding: 8px 11px; }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 22px 0 12px;
+    }
+    .section-heading h2 { margin: 0; font-size: 20px; }
+    #count { color: var(--muted); font-size: 14px; }
+    .listings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card { padding: 18px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .card h3 { margin: 0; font-size: 19px; line-height: 1.35; }
+    .tag {
+      flex: 0 0 auto;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #e8f2ed;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .details { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0; color: var(--muted); font-size: 14px; }
+    .description { margin: 0 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .price { color: var(--green-dark); font-size: 18px; font-weight: 700; }
+    .card-actions { display: flex; align-items: center; gap: 8px; }
+    .contact { color: var(--green-dark); font-weight: 700; text-decoration: none; }
+    .contact:hover { text-decoration: underline; }
+    .empty {
+      grid-column: 1 / -1;
+      padding: 34px 20px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .empty strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 18px; }
+    dialog {
+      width: min(540px, calc(100% - 28px));
+      max-height: calc(100% - 28px);
+      padding: 0;
+      border: 0;
+      border-radius: 14px;
+      box-shadow: 0 20px 70px #0004;
+    }
+    dialog::backdrop { background: #12231cc2; }
+    .dialog-content { padding: 22px; }
+    .dialog-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .dialog-title h2 { margin: 0; font-size: 22px; }
+    .close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 26px;
+      line-height: 1;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .form-grid .wide { grid-column: 1 / -1; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+    #notice { min-height: 24px; margin: 12px 0 0; color: var(--green-dark); font-size: 14px; }
+    #notice.error { color: #a42e27; }
+    footer { padding: 18px 20px; color: var(--muted); text-align: center; font-size: 13px; }
+    @media (max-width: 760px) {
+      .filters { grid-template-columns: 1fr 1fr; }
+      .listings { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .topbar-inner { align-items: flex-start; flex-direction: column; gap: 2px; }
+      main { margin-top: 22px; padding-right: 14px; padding-left: 14px; }
+      .filters { grid-template-columns: 1fr; }
+      .filters .button { width: 100%; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .wide { grid-column: auto; }
+      .card-bottom { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" aria-label="Усто.tj — главная"><span aria-hidden="true">🛠</span>Усто.tj</a>
+      <span class="topbar-note">Мастера и услуги рядом с вами</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Найдите своего мастера</h1>
+      <p>Выберите услугу и город или разместите своё объявление.</p>
+    </section>
+
+    <section class="panel filters" aria-label="Поиск мастеров">
+      <label>Поиск
+        <input id="query" type="search" placeholder="Например, ремонт крана">
+      </label>
+      <label>Город
+        <select id="city"><option value="">Все города</option></select>
+      </label>
+      <label>Специализация
+        <select id="category"><option value="">Все услуги</option></select>
+      </label>
+      <button class="button" id="add-open" type="button">＋ Добавить объявление</button>
+    </section>
+
+    <div class="section-heading">
+      <h2>Объявления мастеров</h2>
+      <span id="count" aria-live="polite"></span>
+    </div>
+    <section class="listings" id="listings" aria-live="polite"></section>
+    <p id="notice" role="status"></p>
+  </main>
+  <footer>Усто.tj — демонстрационное приложение. Объявления сохраняются только в этом браузере.</footer>
+
+  <dialog id="add-dialog" aria-labelledby="dialog-heading">
+    <form class="dialog-content" id="listing-form">
+      <div class="dialog-title">
+        <h2 id="dialog-heading">Новое объявление</h2>
+        <button class="close" type="button" id="add-close" aria-label="Закрыть">×</button>
+      </div>
+      <div class="form-grid">
+        <label>Имя мастера
+          <input name="name" maxlength="60" required autocomplete="name" placeholder="Например, Фарид">
+        </label>
+        <label>Телефон
+          <input name="phone" type="tel" maxlength="30" required autocomplete="tel" placeholder="+992 90 123 45 67">
+        </label>
+        <label>Город
+          <select name="city" required></select>
+        </label>
+        <label>Специализация
+          <select name="category" required></select>
+        </label>
+        <label class="wide">Название услуги
+          <input name="title" maxlength="90" required placeholder="Например, ремонт электропроводки">
+        </label>
+        <label class="wide">Описание
+          <textarea name="description" maxlength="600" required placeholder="Расскажите о своём опыте и услугах"></textarea>
+        </label>
+        <label class="wide">Цена
+          <input name="price" maxlength="40" placeholder="Например, от 100 сомони или договорная">
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="button secondary" type="button" id="cancel-add">Отмена</button>
+        <button class="button" type="submit">Опубликовать</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    'use strict';
+
+    const CITIES = ['Душанбе', 'Худжанд', 'Бохтар', 'Куляб', 'Истаравшан', 'Хорог'];
+    const CATEGORIES = ['Электрик', 'Сантехник', 'Плотник', 'Маляр', 'Сварщик', 'Ремонт техники', 'Парикмахер', 'Уборка', 'Другое'];
+    const STORAGE_KEY = 'usto.tj.listings.v1';
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+    const form = $('#listing-form');
+    const dialog = $('#add-dialog');
+    const notice = $('#notice');
+
+    function fillOptions(select, values, firstLabel) {
+      select.innerHTML = `<option value="">${escapeHTML(firstLabel)}</option>` +
+        values.map(value => `<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join('');
+    }
+
+    function readListings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === null) return [];
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed)) throw new Error('Неверный формат сохранённых объявлений.');
+        return parsed.filter(item => item && typeof item === 'object');
+      } catch (error) {
+        showNotice('Не удалось загрузить объявления из памяти браузера.', true);
+        return [];
+      }
+    }
+
+    function saveListings(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        return true;
+      } catch (error) {
+        showNotice('Не удалось сохранить объявление. Проверьте настройки браузера и свободное место.', true);
+        return false;
+      }
+    }
+
+    function showNotice(text, isError = false) {
+      notice.textContent = text;
+      notice.classList.toggle('error', isError);
+    }
+
+    function filteredListings() {
+      const query = $('#query').value.trim().toLocaleLowerCase('ru');
+      const city = $('#city').value;
+      const category = $('#category').value;
+      return readListings()
+        .filter(item => (!city || item.city === city) && (!category || item.category === category))
+        .filter(item => !query || [item.title, item.description, item.name, item.city, item.category]
+          .some(value => String(value || '').toLocaleLowerCase('ru').includes(query)))
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    }
+
+    function render() {
+      const items = filteredListings();
+      $('#count').textContent = `Найдено: ${items.length}`;
+      const container = $('#listings');
+      if (!items.length) {
+        container.innerHTML = '<div class="panel empty"><strong>Объявлений пока нет</strong>Измените параметры поиска или добавьте первое объявление.</div>';
+        return;
+      }
+      container.innerHTML = items.map(item => {
+        const safePhone = String(item.phone || '').replace(/[^\d+]/g, '');
+        const callLink = safePhone ? `tel:${encodeURIComponent(safePhone)}` : '';
+        const price = item.price ? escapeHTML(item.price) : 'Цена договорная';
+        return `<article class="card">
+          <div class="card-top">
+            <h3>${escapeHTML(item.title)}</h3>
+            <span class="tag">${escapeHTML(item.category)}</span>
+          </div>
+          <div class="details"><span>📍 ${escapeHTML(item.city)}</span><span>👤 ${escapeHTML(item.name)}</span></div>
+          <p class="description">${escapeHTML(item.description)}</p>
+          <div class="card-bottom">
+            <span class="price">${price}</span>
+            <div class="card-actions">
+              ${callLink ? `<a class="contact" href="${callLink}">Позвонить: ${escapeHTML(item.phone)}</a>` : ''}
+              <button class="button danger" type="button" data-delete="${escapeHTML(item.id)}" aria-label="Удалить объявление ${escapeHTML(item.title)}">Удалить</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    fillOptions($('#city'), CITIES, 'Все города');
+    fillOptions($('#category'), CATEGORIES, 'Все услуги');
+    fillOptions($('[name="city"]', form), CITIES, 'Выберите город');
+    fillOptions($('[name="category"]', form), CATEGORIES, 'Выберите услугу');
+
+    $('#query').addEventListener('input', render);
+    $('#city').addEventListener('change', render);
+    $('#category').addEventListener('change', render);
+    $('#add-open').addEventListener('click', () => dialog.showModal());
+    $('#add-close').addEventListener('click', () => dialog.close());
+    $('#cancel-add').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const values = new FormData(form);
+      const item = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name: String(values.get('name')).trim(),
+        phone: String(values.get('phone')).trim(),
+        city: String(values.get('city')),
+        category: String(values.get('category')),
+        title: String(values.get('title')).trim(),
+        description: String(values.get('description')).trim(),
+        price: String(values.get('price')).trim(),
+        createdAt: new Date().toISOString()
+      };
+      if (!item.name || !item.phone || !item.title || !item.description) {
+        showNotice('Заполните все обязательные поля.', true);
+        return;
+      }
+      const items = readListings();
+      items.push(item);
+      if (!saveListings(items)) return;
+      form.reset();
+      dialog.close();
+      showNotice('Объявление опубликовано и сохранено в этом браузере.');
+      render();
+    });
+
+    $('#listings').addEventListener('click', event => {
+      const button = event.target.closest('[data-delete]');
+      if (!button) return;
+      const id = button.dataset.delete;
+      if (!window.confirm('Удалить это объявление?')) return;
+      const remaining = readListings().filter(item => String(item.id) !== id);
+      if (saveListings(remaining)) {
+        showNotice('Объявление удалено.');
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
